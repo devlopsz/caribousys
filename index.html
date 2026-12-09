@@ -117,9 +117,10 @@
       };
       advantage.addEventListener('click', event => {
         event.stopPropagation();
-        if (easier) return;
-        easier = true; advantage.classList.add('active'); advantage.setAttribute('aria-pressed','true');
-        advantage.textContent = 'Não Tenho Vantagem!';
+        easier = !easier;
+        advantage.classList.toggle('active', easier);
+        advantage.setAttribute('aria-pressed', String(easier));
+        advantage.textContent = easier ? 'Não Tenho Vantagem!' : 'Mecânico? Tenho Vantagem!';
         reset();
       });
       document.addEventListener('pointerdown', event => {
