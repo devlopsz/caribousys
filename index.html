@@ -15,9 +15,9 @@
     .dial { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from -90deg, #17191a 0 360deg); border: 1px solid #222526; box-shadow: inset 0 0 48px #000, 0 0 0 9px #080909, 0 0 0 10px #191c1d; }
     .dial::before { content:""; position:absolute; inset:14px; border-radius:inherit; border:1px solid #ffffff0b; box-shadow:0 0 32px #000 inset; }
     .track,.target,.great { position:absolute; inset:24px; border-radius:50%; mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9px)); }
-    .track { background: conic-gradient(from var(--target-start), #17191a 0deg var(--target-start), #303537 var(--target-start) var(--target-end), #17191a var(--target-end) 360deg); opacity:.92; }
-    .target { background: conic-gradient(from var(--target-start), transparent 0deg var(--target-start), #df493b 0deg var(--target-end), transparent 0deg); filter: drop-shadow(0 0 7px #f04b3caa); }
-    .great { background: conic-gradient(from var(--great-start), transparent 0deg var(--great-start), #f6d98b 0deg var(--great-end), transparent 0deg); filter: drop-shadow(0 0 7px #f7d78cbb); }
+    .track { background: conic-gradient(from var(--target-start), #303537 0deg var(--target-width), #17191a var(--target-width) 360deg); opacity:.92; }
+    .target { background: conic-gradient(from var(--target-start), #df493b 0deg var(--target-width), transparent var(--target-width) 360deg); filter: drop-shadow(0 0 7px #f04b3caa); }
+    .great { background: conic-gradient(from var(--great-start), #f6d98b 0deg var(--great-width), transparent var(--great-width) 360deg); filter: drop-shadow(0 0 7px #f7d78cbb); }
     .needle { position:absolute; z-index:3; inset:0; transform:rotate(var(--angle)); }
     .needle::before { content:""; position:absolute; width:2px; height:45%; left:calc(50% - 1px); top:5%; border-radius:3px; background:linear-gradient(to bottom, #fff5d9, #f6d78b 72%, #f6d78b00); box-shadow:0 0 8px #f4d384aa; }
     .needle::after { content:""; position:absolute; top:4%; left:50%; width:8px; height:8px; border-radius:50%; background:#fff0c7; transform:translateX(-50%); box-shadow:0 0 12px 3px #f2d18799; }
@@ -44,8 +44,7 @@
     .advantage { appearance:none; border:0; padding:8px 12px; background:transparent; color:#767a7b; font:inherit; font-size:12px; letter-spacing:.025em; cursor:pointer; transition:color .2s,text-shadow .2s; }
     .advantage:hover,.advantage:focus-visible { color:#f1d58e; text-shadow:0 0 14px #f1d58e77; outline:none; }
     .advantage.active { color:#f1d58e; }
-    .hint { position:absolute; bottom:4px; color:#343738; font-size:9px; letter-spacing:.18em; text-transform:uppercase; opacity:.75; }
-    @media (max-height:530px) { #game{height:96svh;gap:12px}.dial-wrap{height:min(67svh,76vw);width:auto}.hint{display:none} }
+    @media (max-height:530px) { #game{height:96svh;gap:12px}.dial-wrap{height:min(67svh,76vw);width:auto} }
     @media (prefers-reduced-motion: reduce) { *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important} }
   </style>
 </head>
@@ -59,7 +58,6 @@
     </div>
     <div class="pips" id="pips" aria-label="0 acertos"></div>
     <button class="advantage" id="advantage" type="button" aria-pressed="false">Mecânico? Tenho Vantagem!</button>
-    <div class="hint">Clique ou pressione espaço</div>
     <div class="message" id="message" role="status" aria-live="polite"><strong>Parabéns, você conseguiu!</strong></div>
   </main>
   <script>
@@ -85,9 +83,9 @@
         targetStart = Math.random() * 360;
         const greatStart = targetStart + (targetWidth - greatWidth) / 2;
         dial.style.setProperty('--target-start', `${targetStart}deg`);
-        dial.style.setProperty('--target-end', `${targetStart + targetWidth}deg`);
+        dial.style.setProperty('--target-width', `${targetWidth}deg`);
         dial.style.setProperty('--great-start', `${greatStart}deg`);
-        dial.style.setProperty('--great-end', `${greatStart + greatWidth}deg`);
+        dial.style.setProperty('--great-width', `${greatWidth}deg`);
       };
       const reset = () => {
         score = 0; complete = false; angle = Math.random() * 360;
