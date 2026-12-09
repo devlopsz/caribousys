@@ -30,8 +30,6 @@
     .dial.miss .target { filter:drop-shadow(0 0 12px #f34f40); }
     @keyframes flash { 0%{opacity:.9;transform:scale(.94)} 100%{opacity:0;transform:scale(1.12)} }
     @keyframes shake { 20%,60%{transform:translateX(-5px)} 40%,80%{transform:translateX(5px)} }
-    .center-label { position:absolute; z-index:2; text-align:center; color:#6d7172; font-size:10px; letter-spacing:.3em; text-transform:uppercase; }
-    .center-label span { display:block; margin-top:9px; font-size:8px; letter-spacing:.23em; color:#3b3e3f; }
     .pips { display:flex; gap:15px; height:14px; align-items:center; }
     .pip { width:9px; height:9px; border:1px solid #454849; border-radius:50%; background:#090a0a; transition:all .24s ease; }
     .pip.lit { background:#f0d48e; border-color:#fff0c2; box-shadow:0 0 12px #f2d589b8,0 0 25px #f2d5894d; transform:scale(1.18); }
@@ -54,7 +52,6 @@
       <div class="dial" id="dial" style="--target-start: 0deg; --target-end: 0deg; --great-start: 0deg; --great-end: 0deg; --angle: 0deg">
         <div class="track"></div><div class="target"></div><div class="great"></div><div class="rim"></div><div class="needle" id="needle"></div><div class="hub"></div><div class="success-flash"></div>
       </div>
-      <div class="center-label">ACERTE O TEMPO<span>CLIQUE · ESPAÇO</span></div>
     </div>
     <div class="pips" id="pips" aria-label="0 acertos"></div>
     <button class="advantage" id="advantage" type="button" aria-pressed="false">Mecânico? Tenho Vantagem!</button>
@@ -122,6 +119,7 @@
         event.stopPropagation();
         if (easier) return;
         easier = true; advantage.classList.add('active'); advantage.setAttribute('aria-pressed','true');
+        advantage.textContent = 'Não Tenho Vantagem!';
         reset();
       });
       document.addEventListener('pointerdown', event => {
