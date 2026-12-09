@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title></title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-width: 300px; height: 100%; margin: 0; overflow: hidden; background: #000; }
+    body { display: grid; place-items: center; user-select: none; -webkit-tap-highlight-color: transparent; }
+    #game { position: relative; width: min(440px, 94vw); height: min(520px, 92svh); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 28px; }
+    .dial-wrap { position: relative; width: min(76vw, 360px); aspect-ratio: 1; display: grid; place-items: center; filter: drop-shadow(0 0 30px #d7463025); }
+    .dial { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from -90deg, #17191a 0 360deg); border: 1px solid #222526; box-shadow: inset 0 0 48px #000, 0 0 0 9px #080909, 0 0 0 10px #191c1d; }
+    .dial::before { content:""; position:absolute; inset:14px; border-radius:inherit; border:1px solid #ffffff0b; box-shadow:0 0 32px #000 inset; }
+    .track,.target,.great { position:absolute; inset:24px; border-radius:50%; mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9px)); }
+    .track { background: conic-gradient(from var(--target-start), #17191a 0deg var(--target-start), #303537 var(--target-start) var(--target-end), #17191a var(--target-end) 360deg); opacity:.92; }
+    .target { background: conic-gradient(from var(--target-start), transparent 0deg var(--target-start), #df493b 0deg var(--target-end), transparent 0deg); filter: drop-shadow(0 0 7px #f04b3caa); }
+    .great { background: conic-gradient(from var(--great-start), transparent 0deg var(--great-start), #f6d98b 0deg var(--great-end), transparent 0deg); filter: drop-shadow(0 0 7px #f7d78cbb); }
+    .needle { position:absolute; z-index:3; inset:0; transform:rotate(var(--angle)); }
+    .needle::before { content:""; position:absolute; width:2px; height:45%; left:calc(50% - 1px); top:5%; border-radius:3px; background:linear-gradient(to bottom, #fff5d9, #f6d78b 72%, #f6d78b00); box-shadow:0 0 8px #f4d384aa; }
+    .needle::after { content:""; position:absolute; top:4%; left:50%; width:8px; height:8px; border-radius:50%; background:#fff0c7; transform:translateX(-50%); box-shadow:0 0 12px 3px #f2d18799; }
+    .hub { position:absolute; z-index:4; width:11px; height:11px; border:2px solid #c5a86d; border-radius:50%; background:#121212; box-shadow:0 0 14px #e2c27c66; }
+    .rim { position:absolute; inset:33px; border-radius:50%; border:1px solid #ffffff0b; }
+    .success-flash { position:absolute; inset:-6px; border-radius:50%; border:2px solid #f5d68c; opacity:0; transform:scale(.94); pointer-events:none; }
+    .dial.hit .success-flash { animation: flash .48s ease-out; }
+    .dial.hit { box-shadow:inset 0 0 48px #000,0 0 0 9px #080909,0 0 0 10px #c6a45c,0 0 32px #ebc96877; }
+    .dial.miss { animation:shake .32s ease-in-out; }
+    .dial.miss .target { filter:drop-shadow(0 0 12px #f34f40); }
+    @keyframes flash { 0%{opacity:.9;transform:scale(.94)} 100%{opacity:0;transform:scale(1.12)} }
+    @keyframes shake { 20%,60%{transform:translateX(-5px)} 40%,80%{transform:translateX(5px)} }
+    .center-label { position:absolute; z-index:2; text-align:center; color:#6d7172; font-size:10px; letter-spacing:.3em; text-transform:uppercase; }
+    .center-label span { display:block; margin-top:9px; font-size:8px; letter-spacing:.23em; color:#3b3e3f; }
+    .pips { display:flex; gap:15px; height:14px; align-items:center; }
+    .pip { width:9px; height:9px; border:1px solid #454849; border-radius:50%; background:#090a0a; transition:all .24s ease; }
+    .pip.lit { background:#f0d48e; border-color:#fff0c2; box-shadow:0 0 12px #f2d589b8,0 0 25px #f2d5894d; transform:scale(1.18); }
+    .pip.lit.pop { animation:pop .35s cubic-bezier(.2,.8,.2,1.4); }
+    @keyframes pop { 50%{transform:scale(1.6)} }
+    .message { position:absolute; inset:0; display:grid; place-items:center; text-align:center; z-index:5; opacity:0; visibility:hidden; background:#000c; backdrop-filter:blur(3px); transition:opacity .45s ease,visibility .45s; }
+    .message.show { opacity:1; visibility:visible; }
+    .message strong { color:#f3d994; font-size:clamp(23px,6vw,34px); font-weight:500; letter-spacing:.02em; text-shadow:0 0 28px #eccb7670; animation:arrive .55s both; }
+    @keyframes arrive { from{opacity:0;transform:translateY(10px);filter:blur(5px)} to{opacity:1;transform:none;filter:none} }
+    .advantage { appearance:none; border:0; padding:8px 12px; background:transparent; color:#767a7b; font:inherit; font-size:12px; letter-spacing:.025em; cursor:pointer; transition:color .2s,text-shadow .2s; }
+    .advantage:hover,.advantage:focus-visible { color:#f1d58e; text-shadow:0 0 14px #f1d58e77; outline:none; }
+    .advantage.active { color:#f1d58e; }
+    .hint { position:absolute; bottom:4px; color:#343738; font-size:9px; letter-spacing:.18em; text-transform:uppercase; opacity:.75; }
+    @media (max-height:530px) { #game{height:96svh;gap:12px}.dial-wrap{height:min(67svh,76vw);width:auto}.hint{display:none} }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important} }
+  </style>
+</head>
+<body>
+  <main id="game" aria-label="Desafio de acertar o tempo">
+    <div class="dial-wrap" aria-hidden="true">
+      <div class="dial" id="dial" style="--target-start: 0deg; --target-end: 0deg; --great-start: 0deg; --great-end: 0deg; --angle: 0deg">
+        <div class="track"></div><div class="target"></div><div class="great"></div><div class="rim"></div><div class="needle" id="needle"></div><div class="hub"></div><div class="success-flash"></div>
+      </div>
+      <div class="center-label">ACERTE O TEMPO<span>CLIQUE · ESPAÇO</span></div>
+    </div>
+    <div class="pips" id="pips" aria-label="0 acertos"></div>
+    <button class="advantage" id="advantage" type="button" aria-pressed="false">Mecânico? Tenho Vantagem!</button>
+    <div class="hint">Clique ou pressione espaço</div>
+    <div class="message" id="message" role="status" aria-live="polite"><strong>Parabéns, você conseguiu!</strong></div>
+  </main>
+  <script>
+    (() => {
+      const dial = document.querySelector('#dial');
+      const pips = document.querySelector('#pips');
+      const advantage = document.querySelector('#advantage');
+      const message = document.querySelector('#message');
+      const game = document.querySelector('#game');
+      let score = 0, easier = false, complete = false, angle = Math.random() * 360;
+      let targetStart = 0, targetWidth = 0, greatWidth = 0, last = performance.now();
+      const normalSpeed = 205;
+      const pipsFor = count => {
+        pips.replaceChildren(...Array.from({length: count}, (_, i) => {
+          const pip = document.createElement('span'); pip.className = 'pip'; pip.dataset.index = i;
+          return pip;
+        }));
+        pips.setAttribute('aria-label', `0 de ${count} acertos`);
+      };
+      const setTarget = () => {
+        targetWidth = easier ? 38 : 19;
+        greatWidth = easier ? 11 : 5;
+        targetStart = Math.random() * 360;
+        const greatStart = targetStart + (targetWidth - greatWidth) / 2;
+        dial.style.setProperty('--target-start', `${targetStart}deg`);
+        dial.style.setProperty('--target-end', `${targetStart + targetWidth}deg`);
+        dial.style.setProperty('--great-start', `${greatStart}deg`);
+        dial.style.setProperty('--great-end', `${greatStart + greatWidth}deg`);
+      };
+      const reset = () => {
+        score = 0; complete = false; angle = Math.random() * 360;
+        message.classList.remove('show');
+        pipsFor(easier ? 3 : 5); setTarget();
+      };
+      const loop = now => {
+        const dt = Math.min((now - last) / 1000, .04); last = now;
+        if (!complete) angle = (angle + dt * (easier ? 118 : normalSpeed)) % 360;
+        dial.style.setProperty('--angle', `${angle}deg`);
+        requestAnimationFrame(loop);
+      };
+      const inside = (value, start, width) => ((value - start + 360) % 360) <= width;
+      const hit = () => {
+        if (complete) { reset(); return; }
+        const pointer = (angle + 360) % 360;
+        if (inside(pointer, targetStart, targetWidth)) {
+          score++;
+          const pip = pips.children[score - 1];
+          pip.classList.add('lit', 'pop');
+          pip.addEventListener('animationend', () => pip.classList.remove('pop'), {once:true});
+          pips.setAttribute('aria-label', `${score} de ${easier ? 3 : 5} acertos`);
+          dial.classList.remove('miss'); dial.classList.add('hit');
+          setTimeout(() => dial.classList.remove('hit'), 500);
+          if (score >= (easier ? 3 : 5)) { complete = true; message.classList.add('show'); }
+          else setTarget();
+        } else {
+          score = 0; pipsFor(easier ? 3 : 5);
+          dial.classList.remove('hit'); dial.classList.add('miss');
+          setTimeout(() => dial.classList.remove('miss'), 360);
+          setTarget();
+        }
+      };
+      advantage.addEventListener('click', event => {
+        event.stopPropagation();
+        if (easier) return;
+        easier = true; advantage.classList.add('active'); advantage.setAttribute('aria-pressed','true');
+        reset();
+      });
+      game.addEventListener('pointerdown', event => {
+        if (event.target === advantage) return;
+        if (complete) { reset(); return; }
+        hit();
+      });
+      window.addEventListener('keydown', event => {
+        if (event.code === 'Space' || event.code === 'Enter') {
+          event.preventDefault();
+          if (!complete) hit();
+        }
+      });
+      pipsFor(5); setTarget(); requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
