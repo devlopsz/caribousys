@@ -66,7 +66,6 @@
       const pips = document.querySelector('#pips');
       const advantage = document.querySelector('#advantage');
       const message = document.querySelector('#message');
-      const game = document.querySelector('#game');
       let score = 0, easier = false, complete = false, angle = Math.random() * 360;
       let targetStart = 0, targetWidth = 0, greatWidth = 0, last = performance.now();
       const normalSpeed = 205;
@@ -125,8 +124,8 @@
         easier = true; advantage.classList.add('active'); advantage.setAttribute('aria-pressed','true');
         reset();
       });
-      game.addEventListener('pointerdown', event => {
-        if (event.target === advantage) return;
+      document.addEventListener('pointerdown', event => {
+        if (event.target.closest('#advantage')) return;
         if (complete) { reset(); return; }
         hit();
       });
